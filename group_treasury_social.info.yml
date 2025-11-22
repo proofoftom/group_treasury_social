@@ -1,0 +1,9 @@
+name: 'Group Treasury - Open Social Integration'
+type: module
+description: 'Open Social-specific integration for Group Treasury module. Provides theme-specific styling, block visibility configuration, and UI enhancements.'
+core_version_requirement: ^10
+package: 'Group Treasury'
+
+dependencies:
+  - group_treasury:group_treasury
+  - social_group:social_group

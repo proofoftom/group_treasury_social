@@ -1,0 +1,63 @@
+<?php
+
+/**
+ * @file
+ * Group Treasury - Open Social Integration module.
+ *
+ * Provides Open Social-specific enhancements for Group Treasury:
+ * - Theme-specific layout adjustments (full-width forms, tab handling)
+ * - Block visibility configuration
+ * - Permission grants for flexible_group roles
+ */
+
+/**
+ * Implements hook_preprocess_HOOK() for page.
+ *
+ * Unsets complementary regions on treasury form routes to prevent sidebar
+ * layout and allow full-width content display, matching the pattern used by
+ * other Group management pages like Manage Members in Open Social.
+ */
+function group_treasury_social_preprocess_page(&$variables) {
+  $route_name = \Drupal::routeMatch()->getRouteName();
+
+  // Treasury form routes that should use full-width layout.
+  $full_width_routes = [
+    'group_treasury.propose_transaction',
+    'group_treasury.create',
+    'group_treasury.reconnect',
+  ];
+
+  if (in_array($route_name, $full_width_routes)) {
+    // Unset complementary regions entirely so they're not rendered.
+    // This prevents the layout--with-complementary class from being added
+    // and ensures full-width layout.
+    unset($variables['page']['complementary_top']);
+    unset($variables['page']['complementary_bottom']);
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK() for menu_local_tasks.
+ *
+ * Removes secondary tabs on treasury routes to prevent navbar-secondary.js
+ * from breaking when both primary and secondary tabs are present in
+ * Open Social theme.
+ */
+function group_treasury_social_preprocess_menu_local_tasks(&$variables) {
+  $route_name = \Drupal::routeMatch()->getRouteName();
+
+  // List of treasury routes where secondary tabs should be hidden.
+  $treasury_routes = [
+    'group_treasury.treasury',
+    'group_treasury.propose_transaction',
+    'group_treasury.create',
+    'group_treasury.reconnect',
+  ];
+
+  // Remove secondary tabs on treasury routes.
+  // The secondary tabs only exist for local task inheritance (to show parent tabs),
+  // but they break the navbar-secondary.js overflow handling when rendered.
+  if (in_array($route_name, $treasury_routes)) {
+    $variables['secondary'] = [];
+  }
+}
